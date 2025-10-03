@@ -4,8 +4,10 @@ import { base } from "../styles/base";
 
 export default function Perfil() {
   return (
-    <View style={base.containerInterno}>
-      <Text>Pantalla Perfil</Text>
+    <View style={base.container}>
+      <View style={base.containerInterno}>
+            <Text style={[base.titulos, {textAlign:"left"}]}>Perfil</Text>
+      </View>
     </View>
   );
 }

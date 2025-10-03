@@ -14,7 +14,13 @@ export default function App() {
   return (
     <View style={base.container}> 
       <NavigationContainer>
-        <View style={base.containerInterno}>  {/* 🔹 interno */}
+        <View style={base.containerInterno}>
+
+
+
+
+
+        {/* Menu de navegación Inferior */}
           <Tab.Navigator
             screenOptions={{
               headerShown: false,
