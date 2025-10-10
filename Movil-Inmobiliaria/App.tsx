@@ -7,6 +7,10 @@ import { base } from "./styles/base";
 import Inicio from "./screens/Inicio";
 import Historial from "./screens/Historial";
 import Perfil from "./screens/Perfil";
+import Icon from "react-native-vector-icons/Ionicons";
+import InicioIcono from "./assets/icons/InicioIcon";
+import UserIcono from "./assets/icons/UserIcon";
+import ListIcono from "./assets/icons/ListIcon";
 
 const Tab = createBottomTabNavigator();
 
@@ -31,9 +35,33 @@ export default function App() {
               tabBarInactiveTintColor: "#888",
             }}
           >
-            <Tab.Screen name="Inicio" component={Inicio} />
-            <Tab.Screen name="Historial" component={Historial} />
-            <Tab.Screen name="Perfil" component={Perfil} />
+            <Tab.Screen 
+              name="Inicio"
+              component={Inicio}
+              options={{
+                tabBarIcon: ({ color, size }) => (
+                  <InicioIcono color={color} size={size} />
+                ),
+              }}
+              />
+            <Tab.Screen 
+              name="Historial" 
+              component={Historial} 
+              options={{
+                tabBarIcon: ({ color, size }) => (
+                  <ListIcono color={color} size={size} />
+                ),
+              }}
+            />
+            <Tab.Screen 
+            name="Perfil" 
+            component={Perfil} 
+            options={{
+                tabBarIcon: ({ color, size }) => (
+                  <UserIcono color={color} size={size} />
+                ),
+              }}
+            />
           </Tab.Navigator>
 
         </View>
