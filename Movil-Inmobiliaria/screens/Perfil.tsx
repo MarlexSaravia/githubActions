@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, Image, TouchableOpacity, StyleSheet, Alert } from "react-native";
+import { View, Text, Image, TouchableOpacity, StyleSheet, Alert, ScrollView } from "react-native";
 import { base } from "../styles/base";
 import InformacionPersonal from "../components/InformacionPersonal";
 import Notificaciones from "../components/Notificaciones";
@@ -41,7 +41,7 @@ export default function Perfil() {
 
   return (
     <View style={base.container}>
-      <View style={base.containerInterno}>
+      <ScrollView style={base.containerInterno}>
         <Text style={[base.titulos, {textAlign:"left"}]}>Perfil</Text>
         <View style={base.linea} />
 
@@ -127,7 +127,7 @@ export default function Perfil() {
           onClose={() => setModalFotoVisible(false)}
         />
 
-      </View>
+      </ScrollView>
     </View>
   );
 }
