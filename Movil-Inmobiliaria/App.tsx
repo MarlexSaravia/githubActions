@@ -3,6 +3,7 @@ import { NavigationContainer } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { View } from "react-native";
 import { base } from "./styles/base";
+import { UserProvider } from "./contexts/UserContext";
 
 import Inicio from "./screens/Inicio";
 import Historial from "./screens/Historial";
@@ -16,8 +17,9 @@ const Tab = createBottomTabNavigator();
 
 export default function App() {
   return (
-    <View style={base.container}> 
-      <NavigationContainer>
+    <UserProvider>
+      <View style={base.container}>
+        <NavigationContainer>
         <View style={base.containerInterno}>
 
 
@@ -67,5 +69,6 @@ export default function App() {
         </View>
       </NavigationContainer>
     </View>
+    </UserProvider>
   );
 }

@@ -3,9 +3,13 @@ import { View, Text, Image, TouchableOpacity, StyleSheet, Alert } from "react-na
 import { base } from "../styles/base";
 import InformacionPersonal from "../components/InformacionPersonal";
 import Notificaciones from "../components/Notificaciones";
+import CambiarFotoPerfil from "../components/CambiarFotoPerfil";
+import { useUser } from "../contexts/UserContext";
 
 export default function Perfil() {
   const [vistaActual, setVistaActual] = useState<'perfil' | 'informacion' | 'notificaciones'>('perfil');
+  const [modalFotoVisible, setModalFotoVisible] = useState(false);
+  const { userData } = useUser();
 
   const handleCerrarSesion = () => {
     Alert.alert(
@@ -43,14 +47,20 @@ export default function Perfil() {
 
         {/* Sección de foto de perfil */}
         <View style={styles.perfilHeader}>
-          <View style={styles.avatarContainer}>
+          <TouchableOpacity
+            style={styles.avatarContainer}
+            onPress={() => setModalFotoVisible(true)}
+          >
             <Image
-              source={{ uri: 'https://via.placeholder.com/100' }}
+              source={{ uri: userData.fotoPerfil }}
               style={styles.avatar}
             />
-          </View>
-          <Text style={styles.nombreUsuario}>Juan Pérez López</Text>
-          <Text style={styles.cargoUsuario}>Técnico de Mantenimiento</Text>
+            <View style={styles.editIconContainer}>
+              <Text style={styles.editIcon}>✏️</Text>
+            </View>
+          </TouchableOpacity>
+          <Text style={styles.nombreUsuario}>{userData.nombreCompleto}</Text>
+          <Text style={styles.cargoUsuario}>{userData.cargo}</Text>
 
           {/* Estadísticas del usuario */}
           <View style={styles.estadisticasContainer}>
@@ -111,6 +121,12 @@ export default function Perfil() {
 
         </View>
 
+        {/* Modal para cambiar foto de perfil */}
+        <CambiarFotoPerfil
+          visible={modalFotoVisible}
+          onClose={() => setModalFotoVisible(false)}
+        />
+
       </View>
     </View>
   );
@@ -126,14 +142,32 @@ const styles = StyleSheet.create({
     height: 100,
     borderRadius: 50,
     backgroundColor: '#172139',
-    overflow: 'hidden',
+    overflow: 'visible',
     marginBottom: 15,
     borderWidth: 3,
     borderColor: '#0da3a4',
+    position: 'relative',
+  },
+  editIconContainer: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    backgroundColor: '#0da3a4',
+    borderRadius: 15,
+    width: 30,
+    height: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#0b1220',
+  },
+  editIcon: {
+    fontSize: 14,
   },
   avatar: {
     width: '100%',
     height: '100%',
+    borderRadius: 50,
   },
   nombreUsuario: {
     fontSize: 18,
