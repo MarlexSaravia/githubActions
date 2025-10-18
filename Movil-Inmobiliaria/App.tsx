@@ -11,6 +11,7 @@ import Historial from "./screens/Historial";
 import Perfil from "./screens/Perfil";
 import DetalleGasto from "./screens/DetalleGasto";
 import Login from "./screens/Login";
+import Register from "./screens/Register";
 
 import InicioIcono from "./assets/icons/InicioIcon";
 import UserIcono from "./assets/icons/UserIcon";
@@ -18,6 +19,12 @@ import ListIcono from "./assets/icons/ListIcon";
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
+
+export type RootStackParamList = {
+  Login: undefined;
+  Register: undefined;
+  MainTabs: undefined;
+};
 
 function HistorialStack({ gastos }: { gastos: Gasto[] }) {
   return (
@@ -30,8 +37,54 @@ function HistorialStack({ gastos }: { gastos: Gasto[] }) {
   );
 }
 
+function MainTabs({ gastos, agregarGasto }: { gastos: Gasto[]; agregarGasto: (g: Gasto) => Gasto }) {
+  return (
+    <Tab.Navigator
+      screenOptions={{
+        headerShown: false,
+        tabBarStyle: {
+          backgroundColor: "#0e1628",
+          borderTopWidth: 0,
+        },
+        tabBarActiveBackgroundColor: "#0ea4a3",
+        tabBarInactiveBackgroundColor: "#0e1628",
+        tabBarActiveTintColor: "#fff",
+        tabBarInactiveTintColor: "#888",
+      }}
+    >
+      <Tab.Screen
+        name="Inicio"
+        options={{
+          tabBarIcon: ({ color, size }) => <InicioIcono color={color} size={size} />,
+        }}
+      >
+        {(props) => <Inicio {...props} gastos={gastos} agregarGasto={agregarGasto} />}
+      </Tab.Screen>
+
+      <Tab.Screen
+        name="Historial"
+        options={{
+          tabBarIcon: ({ color, size }) => <ListIcono color={color} size={size} />,
+        }}
+      >
+        {() => <HistorialStack gastos={gastos} />}
+      </Tab.Screen>
+
+      <Tab.Screen
+        name="Perfil"
+        options={{
+          tabBarIcon: ({ color, size }) => <UserIcono color={color} size={size} />,
+        }}
+      >
+        {(props) => <Perfil {...props} gastos={gastos} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
+
 function MainApp() {
   const { isLoggedIn } = useUser();
+
   const [gastos, setGastos] = React.useState<Gasto[]>([
     {
       id: "1",
@@ -39,8 +92,7 @@ function MainApp() {
       descripcion: "Almuerzo con proveedor",
       monto: "45.00",
       estado: "Aprobado",
-      comprobante:
-        "https://placehold.co/400x240/0ea4a3/ffffff?text=Comprobante",
+      comprobante: "https://placehold.co/400x240/0ea4a3/ffffff?text=Comprobante",
     },
   ]);
 
@@ -55,65 +107,27 @@ function MainApp() {
     return gastoConImagen;
   };
 
-  if (!isLoggedIn) {
-    return <Login />; 
-  }
-
   return (
-    <View style={base.container}>
-      <NavigationContainer>
-        <View style={base.containerInterno}>
-          <Tab.Navigator
-            screenOptions={{
-              headerShown: false,
-              tabBarStyle: {
-                backgroundColor: "#0e1628",
-                borderTopWidth: 0,
-              },
-              tabBarActiveBackgroundColor: "#0ea4a3",
-              tabBarInactiveBackgroundColor: "#0e1628",
-              tabBarActiveTintColor: "#fff",
-              tabBarInactiveTintColor: "#888",
-            }}
-          >
-            <Tab.Screen
-              name="Inicio"
-              options={{
-                tabBarIcon: ({ color, size }) => (
-                  <InicioIcono color={color} size={size} />
-                ),
-              }}
-            >
-              {(props) => (
-                <Inicio {...props} gastos={gastos} agregarGasto={agregarGasto} />
-              )}
-            </Tab.Screen>
-
-            <Tab.Screen
-              name="Historial"
-              options={{
-                tabBarIcon: ({ color, size }) => (
-                  <ListIcono color={color} size={size} />
-                ),
-              }}
-            >
-              {() => <HistorialStack gastos={gastos} />}
-            </Tab.Screen>
-
-            <Tab.Screen
-              name="Perfil"
-              options={{
-                tabBarIcon: ({ color, size }) => (
-                  <UserIcono color={color} size={size} />
-                ),
-              }}
-            >
-              {(props) => <Perfil {...props} gastos={gastos} />}
-            </Tab.Screen>
-          </Tab.Navigator>
-        </View>
-      </NavigationContainer>
-    </View>
+    <NavigationContainer>
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        {!isLoggedIn ? (
+          <>
+            <Stack.Screen name="Login" component={Login} />
+            <Stack.Screen name="Register" component={Register} />
+          </>
+        ) : (
+          <Stack.Screen name="MainTabs">
+            {(props) => (
+              <View style={base.container}>
+                <View style={base.containerInterno}>
+                  <MainTabs {...props} gastos={gastos} agregarGasto={agregarGasto} />
+                </View>
+              </View>
+            )}
+          </Stack.Screen>
+        )}
+      </Stack.Navigator>
+    </NavigationContainer>
   );
 }
 
