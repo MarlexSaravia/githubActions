@@ -5,8 +5,13 @@ import InformacionPersonal from "../components/InformacionPersonal";
 import Notificaciones from "../components/Notificaciones";
 import CambiarFotoPerfil from "../components/CambiarFotoPerfil";
 import { useUser } from "../contexts/UserContext";
+import {Gasto} from "./Inicio";
 
-export default function Perfil() {
+ interface PerfilProps {
+  gastos: Gasto[];
+  }
+
+export default function Perfil({ gastos }: PerfilProps) {
   const [vistaActual, setVistaActual] = useState<'perfil' | 'informacion' | 'notificaciones'>('perfil');
   const [modalFotoVisible, setModalFotoVisible] = useState(false);
   const { userData } = useUser();
@@ -30,6 +35,9 @@ export default function Perfil() {
       ]
     );
   };
+
+  const totalGastos = gastos.reduce((sum, g) => sum + parseFloat(g.monto), 0);
+  const cantidadRegistros = gastos.length;
 
   if (vistaActual === 'informacion') {
     return <InformacionPersonal onVolver={() => setVistaActual('perfil')} />;
@@ -65,12 +73,12 @@ export default function Perfil() {
           {/* Estadísticas del usuario */}
           <View style={styles.estadisticasContainer}>
             <View style={styles.estadisticaItem}>
-              <Text style={styles.estadisticaValor}>S/. 1,245.50</Text>
+              <Text style={styles.estadisticaValor}>S/.{totalGastos.toFixed(2)}</Text>
               <Text style={styles.estadisticaLabel}>Gastos del Mes</Text>
             </View>
             <View style={styles.separadorVertical} />
             <View style={styles.estadisticaItem}>
-              <Text style={styles.estadisticaValor}>18</Text>
+              <Text style={styles.estadisticaValor}>{cantidadRegistros}</Text>
               <Text style={styles.estadisticaLabel}>Total de Registros</Text>
             </View>
           </View>

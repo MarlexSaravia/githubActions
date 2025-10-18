@@ -18,6 +18,15 @@ import ListIcono from "./assets/icons/ListIcon";
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
+interface Notificacion {
+  id: number;
+  tipo: "aprobado" | "pendiente" | "rechazado" | "info";
+  titulo: string;
+  mensaje: string;
+  fecha: string;
+  leido: boolean;
+}
+
 // Este componente anidado es la clave.
 // Permite que la pestaña "Historial" tenga su propia navegación interna.
 function HistorialStack({ gastos }: { gastos: Gasto[] }) {
@@ -47,17 +56,37 @@ export default function App() {
     { id: "5", fecha: "2025-10-14", descripcion: "Mantenimiento de vehículo", monto: "85.50", estado: "Pendiente", comprobante: "https://placehold.co/400x240/f59e0b/ffffff?text=Comprobante" },
   ]);
 
-  // La función para agregar gastos también está centralizada.
-  const agregarGasto = (nuevoGasto: Gasto) => {
+  const [notificaciones, setNotificaciones] = useState<Notificacion[]>([]);
+
+    // La función para agregar gastos también está centralizada.
+    const agregarGasto = (nuevoGasto: Gasto) => {
     const gastoConImagen = {
       ...nuevoGasto,
-      comprobante: nuevoGasto.comprobante || "https://placehold.co/400x240/64748b/ffffff?text=Sin+Imagen",
+      comprobante:
+        nuevoGasto.comprobante ||
+        "https://placehold.co/400x240/64748b/ffffff?text=Sin+Imagen",
     };
-    setGastos([gastoConImagen, ...gastos]);
+
+    // Agregar gasto a la lista
+    setGastos((prev) => [gastoConImagen, ...prev]);
+
+    // Generar notificación automática
+    const nuevaNotificacion: Notificacion = {
+      id: Date.now(),
+      tipo: "pendiente",
+      titulo: "Nuevo gasto registrado",
+      mensaje: `Se registró un nuevo gasto de S/. ${gastoConImagen.monto} (${gastoConImagen.descripcion}).`,
+      fecha: "Hace unos segundos",
+      leido: false,
+    };
+
+    setNotificaciones((prev) => [nuevaNotificacion, ...prev]);
+
     return gastoConImagen;
   };
 
   return (
+  <UserProvider>
     <View style={base.container}>
       <NavigationContainer>
         <View style={base.containerInterno}>
@@ -93,11 +122,13 @@ export default function App() {
 
             <Tab.Screen
               name="Perfil"
-              component={Perfil}
               options={{
                 tabBarIcon: ({ color, size }) => <UserIcono color={color} size={size} />,
               }}
-            />
+            >
+              {(props) => <Perfil {...props} gastos={gastos}/>}
+            </Tab.Screen>
+
           </Tab.Navigator>
         </View>
       </NavigationContainer>
