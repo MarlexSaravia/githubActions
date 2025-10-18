@@ -4,6 +4,7 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { View } from "react-native";
 import { base } from "./styles/base";
+import { UserProvider } from "./contexts/UserContext";
 
 import Inicio, { Gasto } from "./screens/Inicio";
 import Historial from "./screens/Historial";
@@ -101,5 +102,6 @@ export default function App() {
         </View>
       </NavigationContainer>
     </View>
+    </UserProvider>
   );
 }
