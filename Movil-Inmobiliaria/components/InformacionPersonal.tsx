@@ -1,5 +1,12 @@
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, TextInput, Alert } from "react-native";
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  ScrollView,
+  TextInput,
+  Alert,
+} from "react-native";
 import { base } from "../styles/base";
 import { useUser } from "../contexts/UserContext";
 
@@ -11,23 +18,29 @@ export default function InformacionPersonal({ onVolver }: InformacionPersonalPro
   const [editando, setEditando] = useState(false);
   const { userData, updateUserData } = useUser();
 
-  // Estados para Datos Personales (editables)
-  const [nombreCompleto, setNombreCompleto] = useState(userData.nombreCompleto);
-  const [dni, setDni] = useState(userData.dni);
-  const [fechaNacimiento, setFechaNacimiento] = useState(userData.fechaNacimiento);
-  const [genero, setGenero] = useState(userData.genero);
+  if (!userData) {
+    return (
+      <View style={base.container}>
+        <Text style={[base.textoSimpleBlanco, { textAlign: "center", marginTop: 100 }]}>
+          Cargando datos del usuario...
+        </Text>
+      </View>
+    );
+  }
 
-  // Estados para Contacto (editables)
+  const [nombre, setNombre] = useState(userData.nombre);
+  const [dni, setDni] = useState(userData.dni);
+  const [genero, setGenero] = useState(userData.genero);
+  const [edad, setEdad] = useState(String(userData.edad));
   const [telefono, setTelefono] = useState(userData.telefono);
   const [correo, setCorreo] = useState(userData.correo);
   const [direccion, setDireccion] = useState(userData.direccion);
 
-  // Actualizar estados cuando cambian los datos del contexto
   useEffect(() => {
-    setNombreCompleto(userData.nombreCompleto);
+    setNombre(userData.nombre);
     setDni(userData.dni);
-    setFechaNacimiento(userData.fechaNacimiento);
     setGenero(userData.genero);
+    setEdad(String(userData.edad));
     setTelefono(userData.telefono);
     setCorreo(userData.correo);
     setDireccion(userData.direccion);
@@ -35,24 +48,23 @@ export default function InformacionPersonal({ onVolver }: InformacionPersonalPro
 
   const handleGuardar = () => {
     updateUserData({
-      nombreCompleto,
+      nombre,
       dni,
-      fechaNacimiento,
       genero,
+      edad: Number(edad),
       telefono,
       correo,
       direccion,
     });
-    Alert.alert("Éxito", "Los cambios han sido guardados correctamente");
+    Alert.alert("Éxito", "Los cambios se guardaron correctamente.");
     setEditando(false);
   };
 
   const handleCancelar = () => {
-    // Revertir los cambios
-    setNombreCompleto(userData.nombreCompleto);
+    setNombre(userData.nombre);
     setDni(userData.dni);
-    setFechaNacimiento(userData.fechaNacimiento);
     setGenero(userData.genero);
+    setEdad(String(userData.edad));
     setTelefono(userData.telefono);
     setCorreo(userData.correo);
     setDireccion(userData.direccion);
@@ -62,183 +74,137 @@ export default function InformacionPersonal({ onVolver }: InformacionPersonalPro
   return (
     <View style={base.container}>
       <View style={base.containerInterno}>
-        <View style={styles.header}>
-          <TouchableOpacity onPress={onVolver} style={styles.botonVolver}>
-            <Text style={styles.textoVolver}>‹ Volver</Text>
+        {/* Encabezado */}
+        <View style={{ flexDirection: "row", alignItems: "center", paddingVertical: 10 }}>
+          <TouchableOpacity onPress={onVolver} style={{ padding: 10 }}>
+            <Text style={{ fontSize: 18, color: "#0da3a4", fontWeight: "bold" }}>‹ Volver</Text>
           </TouchableOpacity>
+
           <Text style={[base.titulos, { flex: 1, textAlign: "center" }]}>
             Información Personal
           </Text>
+
           {!editando && (
-            <TouchableOpacity onPress={() => setEditando(true)} style={styles.botonEditar}>
-              <Text style={styles.textoEditar}>Editar</Text>
+            <TouchableOpacity
+              onPress={() => setEditando(true)}
+              style={{
+                padding: 10,
+                backgroundColor: "#0da3a4",
+                borderRadius: 8,
+                paddingHorizontal: 15,
+              }}
+            >
+              <Text style={{ fontSize: 14, color: "#fff", fontWeight: "bold" }}>Editar</Text>
             </TouchableOpacity>
           )}
         </View>
 
         <View style={base.linea} />
 
-        <ScrollView style={styles.scrollContainer} showsVerticalScrollIndicator={false}>
-          {/* Datos Personales */}
-          <View style={styles.seccion}>
+        <ScrollView style={{ paddingHorizontal: 10 }} showsVerticalScrollIndicator={false}>
+          {/* Sección principal */}
+          <View style={{ paddingVertical: 10 }}>
             <Text style={base.subtitulos}>Datos Personales</Text>
 
-            <View style={styles.campoContainer}>
-              <Text style={styles.etiqueta}>Nombre Completo</Text>
-              {editando ? (
-                <TextInput
-                  style={styles.input}
-                  value={nombreCompleto}
-                  onChangeText={setNombreCompleto}
-                  placeholderTextColor="#707e90"
-                />
-              ) : (
-                <Text style={styles.valor}>{nombreCompleto}</Text>
-              )}
-            </View>
+            {[
+              { label: "Nombre", value: nombre, setter: setNombre },
+              { label: "DNI", value: dni, setter: setDni, keyboardType: "numeric" },
+              { label: "Género", value: genero, setter: setGenero },
+              { label: "Edad", value: edad, setter: setEdad, keyboardType: "numeric" },
+              { label: "Teléfono", value: telefono, setter: setTelefono, keyboardType: "phone-pad" },
+              { label: "Correo", value: correo, setter: setCorreo, keyboardType: "email-address" },
+              { label: "Dirección", value: direccion, setter: setDireccion },
+              { label: "Área", value: userData.area },
+              { label: "Rol", value: userData.rol },
+            ].map((campo, index) => (
+              <View
+                key={index}
+                style={{
+                  backgroundColor: "#172139",
+                  borderRadius: 10,
+                  padding: 15,
+                  marginBottom: 10,
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 12,
+                    color: "#707e90",
+                    marginBottom: 5,
+                    fontWeight: "500",
+                  }}
+                >
+                  {campo.label}
+                </Text>
 
-            <View style={styles.campoContainer}>
-              <Text style={styles.etiqueta}>DNI</Text>
-              {editando ? (
-                <TextInput
-                  style={styles.input}
-                  value={dni}
-                  onChangeText={setDni}
-                  keyboardType="numeric"
-                  placeholderTextColor="#707e90"
-                />
-              ) : (
-                <Text style={styles.valor}>{dni}</Text>
-              )}
-            </View>
-
-            <View style={styles.campoContainer}>
-              <Text style={styles.etiqueta}>Fecha de Nacimiento</Text>
-              {editando ? (
-                <TextInput
-                  style={styles.input}
-                  value={fechaNacimiento}
-                  onChangeText={setFechaNacimiento}
-                  placeholderTextColor="#707e90"
-                />
-              ) : (
-                <Text style={styles.valor}>{fechaNacimiento}</Text>
-              )}
-            </View>
-
-            <View style={styles.campoContainer}>
-              <Text style={styles.etiqueta}>Género</Text>
-              {editando ? (
-                <TextInput
-                  style={styles.input}
-                  value={genero}
-                  onChangeText={setGenero}
-                  placeholderTextColor="#707e90"
-                />
-              ) : (
-                <Text style={styles.valor}>{genero}</Text>
-              )}
-            </View>
+                {editando && campo.setter ? (
+                  <TextInput
+                    style={{
+                      fontSize: 16,
+                      color: "#fff",
+                      fontWeight: "600",
+                      borderBottomWidth: 1,
+                      borderBottomColor: "#0da3a4",
+                      paddingVertical: 5,
+                    }}
+                    value={campo.value}
+                    onChangeText={campo.setter}
+                    keyboardType={campo.keyboardType as any}
+                    placeholderTextColor="#707e90"
+                  />
+                ) : (
+                  <Text
+                    style={{
+                      fontSize: 16,
+                      color: "#fff",
+                      fontWeight: "600",
+                    }}
+                  >
+                    {campo.value}
+                  </Text>
+                )}
+              </View>
+            ))}
           </View>
 
-          <View style={base.linea} />
-
-          {/* Datos de Contacto */}
-          <View style={styles.seccion}>
-            <Text style={base.subtitulos}>Contacto</Text>
-
-            <View style={styles.campoContainer}>
-              <Text style={styles.etiqueta}>Teléfono</Text>
-              {editando ? (
-                <TextInput
-                  style={styles.input}
-                  value={telefono}
-                  onChangeText={setTelefono}
-                  keyboardType="phone-pad"
-                  placeholderTextColor="#707e90"
-                />
-              ) : (
-                <Text style={styles.valor}>{telefono}</Text>
-              )}
-            </View>
-
-            <View style={styles.campoContainer}>
-              <Text style={styles.etiqueta}>Correo Electrónico</Text>
-              {editando ? (
-                <TextInput
-                  style={styles.input}
-                  value={correo}
-                  onChangeText={setCorreo}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  placeholderTextColor="#707e90"
-                />
-              ) : (
-                <Text style={styles.valor}>{correo}</Text>
-              )}
-            </View>
-
-            <View style={styles.campoContainer}>
-              <Text style={styles.etiqueta}>Dirección</Text>
-              {editando ? (
-                <TextInput
-                  style={styles.input}
-                  value={direccion}
-                  onChangeText={setDireccion}
-                  multiline
-                  placeholderTextColor="#707e90"
-                />
-              ) : (
-                <Text style={styles.valor}>{direccion}</Text>
-              )}
-            </View>
-          </View>
-
-          <View style={base.linea} />
-
-          {/* Datos Laborales */}
-          <View style={styles.seccion}>
-            <Text style={base.subtitulos}>Información Laboral</Text>
-
-            <View style={styles.campoContainer}>
-              <Text style={styles.etiqueta}>Cargo</Text>
-              <Text style={styles.valor}>{userData.cargo}</Text>
-            </View>
-
-            <View style={styles.campoContainer}>
-              <Text style={styles.etiqueta}>Área</Text>
-              <Text style={styles.valor}>{userData.area}</Text>
-            </View>
-
-            <View style={styles.campoContainer}>
-              <Text style={styles.etiqueta}>Código de Empleado</Text>
-              <Text style={styles.valor}>{userData.codigoEmpleado}</Text>
-            </View>
-
-            <View style={styles.campoContainer}>
-              <Text style={styles.etiqueta}>Fecha de Ingreso</Text>
-              <Text style={styles.valor}>{userData.fechaIngreso}</Text>
-            </View>
-
-            <View style={styles.campoContainer}>
-              <Text style={styles.etiqueta}>Supervisor</Text>
-              <Text style={styles.valor}>{userData.supervisor}</Text>
-            </View>
-          </View>
-
+          {/* Botones */}
           {editando && (
-            <View style={styles.botonesContainer}>
+            <View
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                marginTop: 20,
+                gap: 10,
+              }}
+            >
               <TouchableOpacity
                 onPress={handleCancelar}
-                style={[styles.boton, styles.botonCancelar]}
+                style={{
+                  flex: 1,
+                  padding: 15,
+                  borderRadius: 10,
+                  alignItems: "center",
+                  backgroundColor: "#707e90",
+                }}
               >
-                <Text style={styles.textoBoton}>Cancelar</Text>
+                <Text style={{ fontSize: 16, color: "#fff", fontWeight: "bold" }}>
+                  Cancelar
+                </Text>
               </TouchableOpacity>
+
               <TouchableOpacity
                 onPress={handleGuardar}
-                style={[styles.boton, styles.botonGuardar]}
+                style={{
+                  flex: 1,
+                  padding: 15,
+                  borderRadius: 10,
+                  alignItems: "center",
+                  backgroundColor: "#0da3a4",
+                }}
               >
-                <Text style={styles.textoBoton}>Guardar</Text>
+                <Text style={{ fontSize: 16, color: "#fff", fontWeight: "bold" }}>
+                  Guardar
+                </Text>
               </TouchableOpacity>
             </View>
           )}
@@ -249,85 +215,3 @@ export default function InformacionPersonal({ onVolver }: InformacionPersonalPro
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 10,
-  },
-  botonVolver: {
-    padding: 10,
-  },
-  textoVolver: {
-    fontSize: 18,
-    color: "#0da3a4",
-    fontWeight: "bold",
-  },
-  botonEditar: {
-    padding: 10,
-    backgroundColor: "#0da3a4",
-    borderRadius: 8,
-    paddingHorizontal: 15,
-  },
-  textoEditar: {
-    fontSize: 14,
-    color: "#fff",
-    fontWeight: "bold",
-  },
-  scrollContainer: {
-    flex: 1,
-    paddingHorizontal: 10,
-  },
-  seccion: {
-    paddingVertical: 10,
-  },
-  campoContainer: {
-    backgroundColor: "#172139",
-    borderRadius: 10,
-    padding: 15,
-    marginBottom: 10,
-  },
-  etiqueta: {
-    fontSize: 12,
-    color: "#707e90",
-    marginBottom: 5,
-    fontWeight: "500",
-  },
-  valor: {
-    fontSize: 16,
-    color: "#fff",
-    fontWeight: "600",
-  },
-  input: {
-    fontSize: 16,
-    color: "#fff",
-    fontWeight: "600",
-    borderBottomWidth: 1,
-    borderBottomColor: "#0da3a4",
-    paddingVertical: 5,
-  },
-  botonesContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: 20,
-    gap: 10,
-  },
-  boton: {
-    flex: 1,
-    padding: 15,
-    borderRadius: 10,
-    alignItems: "center",
-  },
-  botonCancelar: {
-    backgroundColor: "#707e90",
-  },
-  botonGuardar: {
-    backgroundColor: "#0da3a4",
-  },
-  textoBoton: {
-    fontSize: 16,
-    color: "#fff",
-    fontWeight: "bold",
-  },
-});
