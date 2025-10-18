@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, ReactNode } from "react";
-import usuariosData from "../data/usuarios.json";
+import usuariosDataRaw from "../data/usuarios.json";
+const usuariosData = usuariosDataRaw as UserData[];
 
 export interface UserData {
   id: number;
@@ -24,6 +25,7 @@ interface UserContextType {
   logout: () => void;
   updateUserData: (data: Partial<UserData>) => void;
   updateProfilePhoto: (photoUri: string) => void;
+  register: (newUser: Omit<UserData, "id" | "fotoPerfil">) => boolean;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
@@ -31,11 +33,16 @@ const UserContext = createContext<UserContextType | undefined>(undefined);
 export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [userData, setUserData] = useState<UserData | null>(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [usuarios, setUsuarios] = useState<UserData[]>(usuariosData);
 
   const login = (username: string, password: string): boolean => {
-    const user = (usuariosData as UserData[]).find(
-      (u) => u.usuario === username && u.password === password
-    );
+  // Combinar usuarios base (JSON) y nuevos registrados en el estado
+  const todosLosUsuarios = [...usuariosData, ...usuarios];
+
+  // Buscar el usuario por nombre y contraseña
+  const user = todosLosUsuarios.find(
+    (u) => u.usuario === username && u.password === password
+  );
 
     if (user) {
       setUserData({
@@ -47,8 +54,11 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       setIsLoggedIn(true);
       return true;
     }
-    return false;
-  };
+
+  return false;
+};
+
+
 
   const logout = () => {
     setUserData(null);
@@ -65,6 +75,24 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     );
   };
 
+    const register = (newUser: Omit<UserData, "id" | "fotoPerfil">): boolean => {
+    // Verificar si el usuario ya existe
+    if (usuarios.some((u) => u.usuario === newUser.usuario)) {
+      return false;
+    }
+
+    // Crear nuevo usuario
+    const id = usuarios.length ? usuarios[usuarios.length - 1].id + 1 : 1;
+    const userToAdd: UserData = {
+      id,
+      fotoPerfil: "https://placehold.co/120x120/0ea4a3/ffffff?text=👤",
+      ...newUser,
+    };
+
+    setUsuarios((prev) => [...prev, userToAdd]);
+    return true;
+  };
+
   return (
     <UserContext.Provider
       value={{
@@ -74,6 +102,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         logout,
         updateUserData,
         updateProfilePhoto,
+        register,
       }}
     >
       {children}
